@@ -59,11 +59,15 @@ The full loop, webcam to risk score to ESP32-S3 to LED, plus tap-to-pause and ho
 Requires Python 3.12, MediaPipe 0.10.14 breaks on 3.13's `mp.solutions` API.
 
 ```bash
-git clone https://github.com/fammad/lumen.git
-cd lumen
+git clone https://github.com/fammad/Lumen_blink_detection.git
+cd Lumen_blink_detection
 pip install -r requirements.txt
 python main.py
 ```
+
+If `mediapipe==0.10.14` is no longer available for your platform, install
+`mediapipe==0.10.21` with `opencv-contrib-python==4.11.0.86` and `numpy<2` instead.
+MediaPipe 0.10.30 and later removed the `mp.solutions` API that Lumen uses.
 
 Runs with just the webcam window if no dome is connected. Full build guide, parts list, wiring, firmware flashing, board settings, and connecting the dome to `main.py`, is in **[hardware/BUILD.md](hardware/BUILD.md)**.
 
@@ -82,6 +86,18 @@ Keyboard: `q` quit, `r` reset, `d` toggle demo/real baseline speed, `1`/`2`/`3` 
 ## Status
 
 Submitted to NordiCHI 2026 Demo track, not accepted for logistical reasons, not a reflection of the work's quality.
+
+## Evaluation
+
+The December 2026 blink detection check (cued blinks across distance, lighting and head
+turns, with video review) is in [`eval/`](eval/). The design decisions recorded in the
+design journal are listed in [`archive/design_decisions.md`](archive/design_decisions.md).
+
+## How to cite
+
+Use GitHub's "Cite this repository" button (from [`CITATION.cff`](CITATION.cff)), or:
+
+> Fuad Mammadov. 2026. *Lumen: Blink-Driven Tangible Light. Source Code, Firmware and Design Journal.* GitHub repository. https://github.com/fammad/Lumen_blink_detection
 
 ## Credits
 

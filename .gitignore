@@ -19,3 +19,6 @@ Lumen Submission/
 Photos/
 *.mov
 lumen_showcase/
+
+# Evaluation recordings (contain faces)
+eval_runs/
