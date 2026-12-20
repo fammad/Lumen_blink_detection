@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Lumen's code, firmware or design journal, please cite it as below."
+title: "Lumen: Blink-Driven Tangible Light"
+abstract: >-
+  A translucent silicone dome that estimates blink rate from a laptop webcam
+  (MediaPipe face landmarks, eye aspect ratio) and responds with ambient
+  breathing light, designed for negotiated screen-work breaks. Includes the
+  detection pipeline, ESP32-S3 firmware, evaluation scripts and the design journal.
+type: software
+authors:
+  - family-names: Mammadov
+    given-names: Fuad
+    affiliation: KTH Royal Institute of Technology
+    email: fuadm@kth.se
+repository-code: "https://github.com/fammad/Lumen_blink_detection"
+license: MIT
+date-released: "2026-12-20"
+keywords:
+  - blink detection
+  - eye aspect ratio
+  - negotiated interruption
+  - tangible interaction
+  - ambient display

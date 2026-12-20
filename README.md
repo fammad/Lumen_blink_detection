@@ -2,7 +2,7 @@
 
 ![Made with Python](https://img.shields.io/badge/Made%20with-Python-3776AB?logo=python&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
-![Blink Detection F1](https://img.shields.io/badge/Blink%20Detection%20F1-0.92-brightgreen)
+![Blink detection, head facing screen](https://img.shields.io/badge/Blink%20detection%20(head%20still)-150%2F150-brightgreen) ![Blink detection, head turns](https://img.shields.io/badge/F1%20with%20head%20turns-0.75-orange)
 ![NordiCHI 2026](https://img.shields.io/badge/NordiCHI-2026-blueviolet)
 
 <img src="assets/lumen.gif" width="100%" alt="Lumen live demo, webcam feed driving the physical dome in real time">
@@ -30,26 +30,31 @@ Webcam >> MediaPipe Face Mesh >> Eye Aspect Ratio (EAR) blink detection >> rolli
 
 ## Results
 
-Blink detection accuracy, validated against manual count across lighting and distance:
+Blink detection, December 2026: 30 cued blinks per condition, ground truth from video review
+(full protocol and numbers in [`eval/results_2026-12.md`](eval/results_2026-12.md)):
 
-| Condition | Distance | F1 |
-|---|---|---|
-| Direct sunlight | 1.0 m | 1.00 |
-| Direct sunlight | 1.5 m | 0.97 |
-| Direct sunlight | 2.0 m | 0.85 |
-| Sunlight + head turns (±45°) | 1.0 m | 0.92 |
-| Table lamp only | 1.5 m | 0.91 |
-| Table lamp only | 2.0 m | 0.57 |
+| Condition | Distance | Cues detected | False detections | F1 |
+|---|---|---|---|---|
+| Bright light facing user, head still | 1.0 / 1.5 / 2.0 m | 90 / 90 | 0 | 1.00 |
+| Desk lamp only, head still | 1.5 / 2.0 m | 60 / 60 | 0 | 1.00 |
+| Bright light facing user, head turning (peaks ~60°) | 1.0 m | 18 / 30 | 0 | 0.75 |
 
-Headline: **F1 = 0.92** (head-turn condition, the most conservative passing result, not the best case). Operating envelope is 60-150 cm; every condition tested in that range clears F1 = 0.90. Setup: MacBook Pro built-in camera, 1920x1080, 60 fps.
+With the head facing the screen every cued blink was detected up to 2 m in both lighting
+conditions. With head turns, detection holds below about 45° of rotation and fails above about
+55°, because the turned-away eye's EAR stays above the threshold. Setup: MacBook Pro built-in
+camera, 1920x1080, ~30 fps measured, MediaPipe 0.10.21. One participant; cued blinks are
+deliberate and likely easier to detect than spontaneous ones.
+
+An earlier check from May 2026 (manual count, counts not kept) is archived in
+[`archive/validation_2026-05.md`](archive/validation_2026-05.md).
 
 The full loop, webcam to risk score to ESP32-S3 to LED, plus tap-to-pause and hold-to-breathe, was flashed and tested end to end on the physical hardware.
 
 ## Limitations and failure analysis
 
 - EAR threshold (0.21) tuned for one indoor setup, not re-validated under office or conference lighting.
-- Accuracy drops sharply beyond ~1.5 m in low light (F1 = 0.57 at 2 m under lamp-only light).
-- Head turns beyond ~30° compress eye landmarks and can register as false blinks.
+- The May 2026 check showed a drop beyond ~1.5 m in low light (F1 = 0.57 at 2 m, lamp only); the December 2026 check, with a fixed cue protocol, found no drop up to 2 m. Distances beyond 2 m are untested.
+- Head turns beyond ~45–55° make the turned-away eye's EAR read as open, so the both-eyes rule misses blinks (12 of 30 missed in the head-turn run, no false detections).
 - Fails under tinted or semi-transparent glasses; built for clear lenses or bare eyes.
 - Baseline has no persistence across sessions and takes ~30 samples to settle, so the first minute of any run reads against a literature-prior floor, not the user's actual resting rate.
 - The ring's breadboard solder joints can flicker under mechanical stress until reflowed (see `hardware/BUILD.md`); electronics aren't yet rigidly mounted inside the enclosure.
@@ -59,11 +64,15 @@ The full loop, webcam to risk score to ESP32-S3 to LED, plus tap-to-pause and ho
 Requires Python 3.12, MediaPipe 0.10.14 breaks on 3.13's `mp.solutions` API.
 
 ```bash
-git clone https://github.com/fammad/lumen.git
-cd lumen
+git clone https://github.com/fammad/Lumen_blink_detection.git
+cd Lumen_blink_detection
 pip install -r requirements.txt
 python main.py
 ```
+
+If `mediapipe==0.10.14` is no longer available for your platform, install
+`mediapipe==0.10.21` with `opencv-contrib-python==4.11.0.86` and `numpy<2` instead.
+MediaPipe 0.10.30 and later removed the `mp.solutions` API that Lumen uses.
 
 Runs with just the webcam window if no dome is connected. Full build guide, parts list, wiring, firmware flashing, board settings, and connecting the dome to `main.py`, is in **[hardware/BUILD.md](hardware/BUILD.md)**.
 
@@ -82,6 +91,18 @@ Keyboard: `q` quit, `r` reset, `d` toggle demo/real baseline speed, `1`/`2`/`3` 
 ## Status
 
 Submitted to NordiCHI 2026 Demo track, not accepted for logistical reasons, not a reflection of the work's quality.
+
+## Evaluation
+
+The December 2026 blink detection check (cued blinks across distance, lighting and head
+turns, with video review) is in [`eval/`](eval/). The design decisions recorded in the
+design journal are listed in [`archive/design_decisions.md`](archive/design_decisions.md).
+
+## How to cite
+
+Use GitHub's "Cite this repository" button (from [`CITATION.cff`](CITATION.cff)), or:
+
+> Fuad Mammadov. 2026. *Lumen: Blink-Driven Tangible Light. Source Code, Firmware and Design Journal.* GitHub repository. https://github.com/fammad/Lumen_blink_detection
 
 ## Credits
 
